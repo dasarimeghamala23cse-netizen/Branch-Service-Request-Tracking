@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Customer_Contact__c</fullName>
+    <description>Phone number of the customer (10 to 18 characters: digits, +, spaces, brackets, hyphens).</description>
+    <inlineHelpText>Enter a phone number such as +91 98765 43210</inlineHelpText>
+    <label>Customer Contact</label>
+    <length>20</length>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+</CustomField>

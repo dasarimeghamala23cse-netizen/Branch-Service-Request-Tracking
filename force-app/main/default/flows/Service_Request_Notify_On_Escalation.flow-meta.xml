@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+<apiVersion>61.0</apiVersion>
+<decisions><name>Has_Manager</name><label>Has Manager?</label><locationX>176</locationX><locationY>500</locationY><defaultConnectorLabel>No Manager</defaultConnectorLabel><rules><name>Manager_Exists</name><conditionLogic>and</conditionLogic><conditions><leftValueReference>Get_Assignee.ManagerId</leftValueReference><operator>IsNull</operator><rightValue><booleanValue>false</booleanValue></rightValue></conditions><connector><targetReference>Get_Manager</targetReference></connector><label>Manager Exists</label></rules></decisions>
+<description>After-save automation. When a request becomes Escalated, e-mails the Assigned Employee and, if the employee has a Manager on the User record, the Manager as well.</description>
+<environments>Default</environments>
+<interviewLabel>Service Request - Notify On Escalation {!$Flow.CurrentDateTime}</interviewLabel>
+<label>Service Request - Notify On Escalation</label>
+<processMetadataValues><name>BuilderType</name><value><stringValue>LightningFlowBuilder</stringValue></value></processMetadataValues><processMetadataValues><name>CanvasMode</name><value><stringValue>FREE_FORM_CANVAS</stringValue></value></processMetadataValues><processMetadataValues><name>OriginBuilderType</name><value><stringValue>LightningFlowBuilder</stringValue></value></processMetadataValues>
+<processType>AutoLaunchedFlow</processType>
+<assignments><name>Ignore_Email_Error</name><label>Ignore Email Error</label><locationX>500</locationX><locationY>400</locationY><assignmentItems><assignToReference>EmailFailed</assignToReference><operator>Assign</operator><value><booleanValue>true</booleanValue></value></assignmentItems></assignments>
+<actionCalls><name>Send_Email_To_Employee</name><label>Send Email To Employee</label><locationX>176</locationX><locationY>400</locationY><actionName>emailSimple</actionName><actionType>emailSimple</actionType><connector><targetReference>Has_Manager</targetReference></connector><faultConnector><targetReference>Ignore_Email_Error</targetReference></faultConnector><inputParameters><name>emailAddresses</name><value><elementReference>Get_Assignee.Email</elementReference></value></inputParameters><inputParameters><name>emailSubject</name><value><elementReference>EscSubjectEmployee</elementReference></value></inputParameters><inputParameters><name>emailBody</name><value><elementReference>EscBodyEmployee</elementReference></value></inputParameters></actionCalls>
+<actionCalls><name>Send_Email_To_Manager</name><label>Send Email To Manager</label><locationX>50</locationX><locationY>800</locationY><actionName>emailSimple</actionName><actionType>emailSimple</actionType><faultConnector><targetReference>Ignore_Email_Error</targetReference></faultConnector><inputParameters><name>emailAddresses</name><value><elementReference>Get_Manager.Email</elementReference></value></inputParameters><inputParameters><name>emailSubject</name><value><elementReference>EscSubjectManager</elementReference></value></inputParameters><inputParameters><name>emailBody</name><value><elementReference>EscBodyManager</elementReference></value></inputParameters></actionCalls>
+<recordLookups><name>Get_Assignee</name><label>Get Assigned Employee</label><locationX>176</locationX><locationY>200</locationY><assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound><connector><targetReference>Send_Email_To_Employee</targetReference></connector><filterLogic>and</filterLogic><filters><field>Id</field><operator>EqualTo</operator><value><elementReference>$Record.Assigned_Employee__c</elementReference></value></filters><getFirstRecordOnly>true</getFirstRecordOnly><object>User</object><storeOutputAutomatically>true</storeOutputAutomatically></recordLookups>
+<recordLookups><name>Get_Manager</name><label>Get Manager</label><locationX>50</locationX><locationY>650</locationY><assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound><connector><targetReference>Send_Email_To_Manager</targetReference></connector><filterLogic>and</filterLogic><filters><field>Id</field><operator>EqualTo</operator><value><elementReference>Get_Assignee.ManagerId</elementReference></value></filters><getFirstRecordOnly>true</getFirstRecordOnly><object>User</object><storeOutputAutomatically>true</storeOutputAutomatically></recordLookups>
+<start><locationX>50</locationX><locationY>0</locationY><connector><targetReference>Get_Assignee</targetReference></connector><doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria><filterLogic>and</filterLogic><filters><field>Status__c</field><operator>EqualTo</operator><value><stringValue>Escalated</stringValue></value></filters><filters><field>Assigned_Employee__c</field><operator>IsNull</operator><value><booleanValue>false</booleanValue></value></filters><object>Service_Request__c</object><recordTriggerType>CreateAndUpdate</recordTriggerType><triggerType>RecordAfterSave</triggerType></start>
+<status>Active</status>
+<textTemplates><name>EscSubjectEmployee</name><isViewedAsPlainText>true</isViewedAsPlainText><text>ESCALATED: service request {!$Record.Name}</text></textTemplates>
+<textTemplates><name>EscBodyEmployee</name><isViewedAsPlainText>true</isViewedAsPlainText><text>Hello {!Get_Assignee.Name},
+
+The following service request assigned to you has been ESCALATED. Please take immediate action.
+
+Request ID: {!$Record.Name}
+Customer: {!$Record.Customer_Name__c}
+Contact: {!$Record.Customer_Contact__c}
+Category: {!$Record.Request_Category__c}
+Priority: {!$Record.Priority__c}
+Status: {!$Record.Status__c}
+
+Description:
+{!$Record.Description__c}
+
+Regards,
+Meridian National Bank - Branch Service Request Tracking</text></textTemplates>
+<textTemplates><name>EscSubjectManager</name><isViewedAsPlainText>true</isViewedAsPlainText><text>ESCALATED: service request {!$Record.Name} (team member: {!Get_Assignee.Name})</text></textTemplates>
+<textTemplates><name>EscBodyManager</name><isViewedAsPlainText>true</isViewedAsPlainText><text>Hello {!Get_Manager.Name},
+
+A service request assigned to {!Get_Assignee.Name} has been ESCALATED.
+
+Request ID: {!$Record.Name}
+Customer: {!$Record.Customer_Name__c}
+Contact: {!$Record.Customer_Contact__c}
+Category: {!$Record.Request_Category__c}
+Priority: {!$Record.Priority__c}
+Status: {!$Record.Status__c}
+
+Description:
+{!$Record.Description__c}
+
+Regards,
+Meridian National Bank - Branch Service Request Tracking</text></textTemplates>
+<variables><name>EmailFailed</name><dataType>Boolean</dataType><isCollection>false</isCollection><isInput>false</isInput><isOutput>false</isOutput></variables>
+</Flow>

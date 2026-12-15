@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Closed_Request_Cannot_Be_Reopened</fullName>
+    <active>true</active>
+    <description>Once a request is Closed its status cannot be changed again.</description>
+    <errorConditionFormula>AND(ISCHANGED(Status__c), ISPICKVAL(PRIORVALUE(Status__c), "Closed"))</errorConditionFormula>
+    <errorDisplayField>Status__c</errorDisplayField>
+    <errorMessage>A Closed request cannot be reopened. Please create a new Service Request instead.</errorMessage>
+</ValidationRule>

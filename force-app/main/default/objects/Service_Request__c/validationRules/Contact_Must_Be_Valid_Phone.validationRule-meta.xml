@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Contact_Must_Be_Valid_Phone</fullName>
+    <active>true</active>
+    <description>Customer contact must look like a phone number (10 to 18 characters of digits, +, brackets, spaces, hyphens).</description>
+    <errorConditionFormula>NOT(REGEX(Customer_Contact__c, "[0-9+() -]{10,18}"))</errorConditionFormula>
+    <errorDisplayField>Customer_Contact__c</errorDisplayField>
+    <errorMessage>Enter a valid phone number with at least 10 digits, for example +91 98765 43210.</errorMessage>
+</ValidationRule>

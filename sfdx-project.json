@@ -1,0 +1,10 @@
+{
+  "packageDirectories": [
+    { "path": "force-app/main", "default": true },
+    { "path": "force-app/analytics" }
+  ],
+  "name": "meridian-branch-service-request-tracking",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "61.0"
+}

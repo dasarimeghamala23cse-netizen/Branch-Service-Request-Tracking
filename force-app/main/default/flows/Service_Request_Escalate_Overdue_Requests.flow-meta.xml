@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+<apiVersion>61.0</apiVersion>
+<decisions><name>Still_Open_Check</name><label>Still Open?</label><locationX>176</locationX><locationY>300</locationY><defaultConnectorLabel>Already Closed Or Escalated</defaultConnectorLabel><rules><name>Still_Open</name><conditionLogic>and</conditionLogic><conditions><leftValueReference>$Record.Status__c</leftValueReference><operator>NotEqualTo</operator><rightValue><stringValue>Closed</stringValue></rightValue></conditions><conditions><leftValueReference>$Record.Status__c</leftValueReference><operator>NotEqualTo</operator><rightValue><stringValue>Escalated</stringValue></rightValue></conditions><connector><targetReference>Escalate_Overdue_Request</targetReference></connector><label>Still Open</label></rules></decisions>
+<description>Time-based escalation. Two days after a request was created, if it is still not Closed or Escalated, its Status is changed to Escalated.</description>
+<environments>Default</environments>
+<interviewLabel>Service Request - Escalate Overdue Requests {!$Flow.CurrentDateTime}</interviewLabel>
+<label>Service Request - Escalate Overdue Requests</label>
+<processMetadataValues><name>BuilderType</name><value><stringValue>LightningFlowBuilder</stringValue></value></processMetadataValues><processMetadataValues><name>CanvasMode</name><value><stringValue>FREE_FORM_CANVAS</stringValue></value></processMetadataValues><processMetadataValues><name>OriginBuilderType</name><value><stringValue>LightningFlowBuilder</stringValue></value></processMetadataValues>
+<processType>AutoLaunchedFlow</processType>
+<recordUpdates><name>Escalate_Overdue_Request</name><label>Escalate Overdue Request</label><locationX>50</locationX><locationY>460</locationY><filterLogic>and</filterLogic><filters><field>Id</field><operator>EqualTo</operator><value><elementReference>$Record.Id</elementReference></value></filters><inputAssignments><field>Status__c</field><value><stringValue>Escalated</stringValue></value></inputAssignments><object>Service_Request__c</object></recordUpdates>
+<start><locationX>50</locationX><locationY>0</locationY><filterLogic>and</filterLogic><filters><field>Status__c</field><operator>NotEqualTo</operator><value><stringValue>Closed</stringValue></value></filters><filters><field>Status__c</field><operator>NotEqualTo</operator><value><stringValue>Escalated</stringValue></value></filters><object>Service_Request__c</object><recordTriggerType>CreateAndUpdate</recordTriggerType><scheduledPaths><connector><targetReference>Still_Open_Check</targetReference></connector><label>Two Days After Creation</label><name>Two_Days_After_Creation</name><offsetNumber>2</offsetNumber><offsetUnit>Days</offsetUnit><recordField>CreatedDate</recordField><timeSource>RecordField</timeSource></scheduledPaths><triggerType>RecordAfterSave</triggerType></start>
+<status>Active</status>
+</Flow>
